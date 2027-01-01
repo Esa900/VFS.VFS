@@ -1,0 +1,6 @@
+{
+  "name": "VFS Global — For Individuals",
+  "description": "Welcome to VFS Global. Apply for visas, eVisas, permits, passport services, attestation, verification, and tourism services across 170 countries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
