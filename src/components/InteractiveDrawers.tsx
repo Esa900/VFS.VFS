@@ -48,6 +48,7 @@ interface InteractiveDrawersProps {
   onOpenArticle: (article: InsightArticle) => void;
   onOpenContact: () => void;
   onGoToFinder: () => void;
+  articles?: InsightArticle[];
 }
 
 function DrawerShell({
@@ -330,9 +331,10 @@ function ContactDrawerContent() {
   const [topic, setTopic] = useState('Visa & Appointment Enquiry');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [reference, setReference] = useState('');
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!name.trim() || !emailPattern.test(email.trim()) || message.trim().length < 10) {
@@ -342,7 +344,32 @@ function ContactDrawerContent() {
       return;
     }
     setError('');
-    setReference(`VFS-${Math.floor(100000 + Math.random() * 900000)}`);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          topic,
+          message: message.trim(),
+        }),
+      });
+      if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+        const data = (await res.json()) as { reference?: string };
+        setReference(data.reference || `VFS-${Math.floor(100000 + Math.random() * 900000)}`);
+      } else if (res.status === 400 || res.status === 429) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error || 'Could not submit your enquiry.');
+      } else {
+        setReference(`VFS-${Math.floor(100000 + Math.random() * 900000)}`);
+      }
+    } catch {
+      setReference(`VFS-${Math.floor(100000 + Math.random() * 900000)}`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (reference) {
@@ -452,9 +479,10 @@ function ContactDrawerContent() {
 
       <button
         type="submit"
-        className="h-12 px-7 inline-flex items-center gap-2 bg-[#D4451D] hover:bg-[#B53714] text-white text-[14px] font-semibold rounded-[4px] transition-colors cursor-pointer"
+        disabled={submitting}
+        className="h-12 px-7 inline-flex items-center gap-2 bg-[#D4451D] hover:bg-[#B53714] disabled:opacity-60 text-white text-[14px] font-semibold rounded-[4px] transition-colors cursor-pointer"
       >
-        <span>Submit enquiry</span>
+        <span>{submitting ? 'Submitting...' : 'Submit enquiry'}</span>
         <ArrowRight className="w-4 h-4" />
       </button>
     </form>
@@ -463,16 +491,19 @@ function ContactDrawerContent() {
 
 function ArchiveDrawerContent({
   onOpenArticle,
+  articles,
 }: {
   onOpenArticle: (article: InsightArticle) => void;
+  articles?: InsightArticle[];
 }) {
-  const categories = ['All', ...Array.from(new Set(INSIGHT_ARTICLES.map((a) => a.category)))];
+  const source = articles && articles.length > 0 ? articles : INSIGHT_ARTICLES;
+  const categories = ['All', ...Array.from(new Set(source.map((a) => a.category)))];
   const [filter, setFilter] = useState('All');
 
   const items =
     filter === 'All'
-      ? INSIGHT_ARTICLES
-      : INSIGHT_ARTICLES.filter((a) => a.category === filter);
+      ? source
+      : source.filter((a) => a.category === filter);
 
   return (
     <div className="space-y-6">
@@ -567,6 +598,7 @@ export function InteractiveDrawers({
   onOpenArticle,
   onOpenContact,
   onGoToFinder,
+  articles,
 }: InteractiveDrawersProps) {
   const [copied, setCopied] = useState(false);
 
@@ -760,7 +792,7 @@ export function InteractiveDrawers({
         title="Latest articles & perspectives"
         onClose={onClose}
       >
-        <ArchiveDrawerContent onOpenArticle={onOpenArticle} />
+        <ArchiveDrawerContent onOpenArticle={onOpenArticle} articles={articles} />
       </DrawerShell>
     );
   }

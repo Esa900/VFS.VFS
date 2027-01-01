@@ -1,15 +1,21 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { TESTIMONIALS } from '../data/editorial';
+import { TESTIMONIALS, type TestimonialItem } from '../data/editorial';
 
-export function TestimonialsSection() {
+interface TestimonialsSectionProps {
+  items?: TestimonialItem[];
+}
+
+export function TestimonialsSection({ items }: TestimonialsSectionProps) {
+  const list = items && items.length > 0 ? items : TESTIMONIALS;
   const [startIndex, setStartIndex] = useState(0);
-  const visibleCount = 4;
-  const maxStart = Math.max(0, TESTIMONIALS.length - visibleCount);
+  const visibleCount = Math.min(4, list.length);
+  const maxStart = Math.max(0, list.length - visibleCount);
+  const safeStart = Math.min(startIndex, maxStart);
 
   const visibleItems = Array.from({ length: visibleCount }, (_, offset) => {
-    const idx = (startIndex + offset) % TESTIMONIALS.length;
-    return TESTIMONIALS[idx];
+    const idx = (safeStart + offset) % list.length;
+    return list[idx];
   });
 
   const handlePrev = () => {
@@ -20,11 +26,9 @@ export function TestimonialsSection() {
     setStartIndex((prev) => (prev >= maxStart ? 0 : prev + 1));
   };
 
-  const rangeStart = String(startIndex + 1).padStart(2, '0');
-  const rangeEnd = String(
-    Math.min(startIndex + visibleCount, TESTIMONIALS.length)
-  ).padStart(2, '0');
-  const totalStr = String(TESTIMONIALS.length).padStart(2, '0');
+  const rangeStart = String(safeStart + 1).padStart(2, '0');
+  const rangeEnd = String(Math.min(safeStart + visibleCount, list.length)).padStart(2, '0');
+  const totalStr = String(list.length).padStart(2, '0');
 
   return (
     <section

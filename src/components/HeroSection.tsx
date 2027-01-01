@@ -14,6 +14,7 @@ import {
 } from '../data/catalog';
 import { CountryCombobox } from './CountryCombobox';
 import { SafeImage } from './SafeImage';
+import type { SiteHeroContent } from '../types/site';
 
 interface HeroSectionProps {
   audience: AudienceMode;
@@ -28,6 +29,7 @@ interface HeroSectionProps {
   onOpenInsurance: () => void;
   onOpenContact: () => void;
   onScrollToFootprint: () => void;
+  heroContent?: SiteHeroContent;
 }
 
 export function HeroSection({
@@ -43,6 +45,7 @@ export function HeroSection({
   onOpenInsurance,
   onOpenContact,
   onScrollToFootprint,
+  heroContent,
 }: HeroSectionProps) {
   const [errorMessage, setErrorMessage] = useState('');
   const [fromError, setFromError] = useState(false);
@@ -140,7 +143,7 @@ export function HeroSection({
           </div>
 
           <p className="text-[13px] tracking-[0.02em] text-[#B6C4D6]">
-            25 Years of Trusted Mobility
+            {heroContent?.anniversaryText ?? '25 Years of Trusted Mobility'}
           </p>
         </div>
 
@@ -149,25 +152,27 @@ export function HeroSection({
           <div className="lg:col-span-7 flex flex-col justify-center py-2 lg:py-8">
             <p className="text-[14px] font-medium tracking-[0.02em] text-[#CBD5E1] mb-4">
               {audience === 'individuals'
-                ? 'VFS Global for Individuals'
-                : 'VFS Global for Governments'}
+                ? (heroContent?.eyebrowIndividuals ?? 'VFS Global for Individuals')
+                : (heroContent?.eyebrowGovernments ?? 'VFS Global for Governments')}
             </p>
 
             <h1 className="font-display font-normal text-white text-[clamp(2.5rem,5vw,4.35rem)] leading-[1.06] tracking-[-0.02em] text-balance max-w-2xl">
               {audience === 'individuals'
-                ? 'Welcome to VFS Global'
-                : 'Trusted partner for sovereign mobility'}
+                ? (heroContent?.headlineIndividuals ?? 'Welcome to VFS Global')
+                : (heroContent?.headlineGovernments ?? 'Trusted partner for sovereign mobility')}
             </h1>
 
             <div className="mt-7 pt-6 border-t border-[#213654] max-w-xl">
               {audience === 'individuals' ? (
                 <p className="text-[15.5px] leading-[1.65] text-[#CBD5E1] tracking-[0.01em]">
-                  Select your service, country of application, and destination below to reach your dedicated application portal.
+                  {heroContent?.subcopyIndividuals ??
+                    'Select your service, country of application, and destination below to reach your dedicated application portal.'}
                 </p>
               ) : (
                 <div className="space-y-5">
                   <p className="text-[15.5px] leading-[1.65] text-[#CBD5E1] tracking-[0.01em]">
-                    We design and operate secure, scalable visa, passport, identity, and citizen service infrastructure for 71 client governments across 170 countries.
+                    {heroContent?.subcopyGovernments ??
+                      'We design and operate secure, scalable visa, passport, identity, and citizen service infrastructure for 71 client governments across 170 countries.'}
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
                     <button

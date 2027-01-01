@@ -5,9 +5,11 @@ import {
   FOOTPRINT_REGIONS,
   type FootprintRegion,
 } from '../data/catalog';
+import type { SiteFootprintContent } from '../types/site';
 
 interface FootprintSectionProps {
   onOpenFootprint: () => void;
+  footprintContent?: SiteFootprintContent;
 }
 
 const ARCS = [
@@ -19,8 +21,12 @@ const ARCS = [
   'M 515 122 Q 568 102 618 128',
 ];
 
-export function FootprintSection({ onOpenFootprint }: FootprintSectionProps) {
+export function FootprintSection({
+  onOpenFootprint,
+  footprintContent,
+}: FootprintSectionProps) {
   const [selected, setSelected] = useState<FootprintRegion | null>(null);
+  const metrics = footprintContent?.metrics ?? FOOTPRINT_METRICS;
 
   return (
     <section
@@ -31,17 +37,18 @@ export function FootprintSection({ onOpenFootprint }: FootprintSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6">
             <p className="text-[13.5px] font-medium text-[#CBD5E1] mb-4">
-              Footprint
+              {footprintContent?.eyebrow ?? 'Footprint'}
             </p>
             <h2 className="font-display font-normal text-white text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.12] tracking-[-0.02em] text-balance">
-              Since 2001, we have processed over{' '}
+              {footprintContent?.headlinePrefix ?? 'Since 2001, we have processed over'}{' '}
               <span className="text-[#F0643C] tabular-nums font-medium">
-                581.11
+                {footprintContent?.transactionCount ?? '581.11'}
               </span>{' '}
-              million transactions*
+              {footprintContent?.headlineSuffix ?? 'million transactions*'}
             </h2>
             <p className="mt-5 text-[12.5px] leading-relaxed text-[#A8B8CD] max-w-lg">
-              * Comprising 355.01 million transactions by VFS Global and 226.10 million transactions by CIX Citizen Experience
+              {footprintContent?.footnote ??
+                '* Comprising 355.01 million transactions by VFS Global and 226.10 million transactions by CIX Citizen Experience'}
             </p>
             <button
               type="button"
@@ -49,7 +56,8 @@ export function FootprintSection({ onOpenFootprint }: FootprintSectionProps) {
               className="mt-7 inline-flex items-center gap-2 text-[14.5px] font-medium text-[#F58565] hover:text-white transition-colors duration-150 cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               <span className="underline underline-offset-4">
-                We work globally, click on the link to find out more
+                {footprintContent?.linkLabel ??
+                  'We work globally, click on the link to find out more'}
               </span>
               <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1" />
             </button>
@@ -186,7 +194,7 @@ export function FootprintSection({ onOpenFootprint }: FootprintSectionProps) {
 
         {/* 3 Monumental Metrics */}
         <div className="mt-14 lg:mt-16 pt-10 lg:pt-12 border-t border-[#213654] grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-0 sm:divide-x sm:divide-[#213654]">
-          {FOOTPRINT_METRICS.map((metric, idx) => (
+          {metrics.map((metric, idx) => (
             <div
               key={metric.label}
               className={idx === 0 ? 'sm:pr-10' : idx === 1 ? 'sm:px-10' : 'sm:pl-10'}

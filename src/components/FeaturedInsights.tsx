@@ -5,13 +5,16 @@ import { SafeImage } from './SafeImage';
 interface FeaturedInsightsProps {
   onReadArticle: (article: InsightArticle) => void;
   onOpenArchive: () => void;
+  articles?: InsightArticle[];
 }
 
 export function FeaturedInsights({
   onReadArticle,
   onOpenArchive,
+  articles,
 }: FeaturedInsightsProps) {
-  const featured = INSIGHT_ARTICLES.filter((item) => item.featured);
+  const list = articles && articles.length > 0 ? articles : INSIGHT_ARTICLES;
+  const featured = list.filter((item) => item.featured);
 
   return (
     <section id="insights" className="bg-white py-16 lg:py-24">

@@ -5,6 +5,7 @@ import { PROMO_SLIDES, type PromoSlide } from '../data/catalog';
 interface PromoCarouselProps {
   onSelectPromo: (slide: PromoSlide) => void;
   reducedMotion?: boolean;
+  slides?: PromoSlide[];
 }
 
 const TONE_STYLES: Record<
@@ -46,25 +47,28 @@ const TONE_STYLES: Record<
 export function PromoCarousel({
   onSelectPromo,
   reducedMotion = false,
+  slides,
 }: PromoCarouselProps) {
+  const activeSlides = slides && slides.length > 0 ? slides : PROMO_SLIDES;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const slide = PROMO_SLIDES[index];
+  const safeIndex = index % activeSlides.length;
+  const slide = activeSlides[safeIndex];
   const tone = TONE_STYLES[slide.tone];
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (paused || reducedMotion || activeSlides.length <= 1) return;
     const timer = window.setInterval(() => {
-      setIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+      setIndex((prev) => (prev + 1) % activeSlides.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [paused, reducedMotion]);
+  }, [paused, reducedMotion, activeSlides.length]);
 
   const goPrev = () =>
-    setIndex((prev) => (prev - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length);
+    setIndex((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
   const goNext = () =>
-    setIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+    setIndex((prev) => (prev + 1) % activeSlides.length);
 
   return (
     <section
@@ -149,8 +153,8 @@ export function PromoCarousel({
         {/* Carousel controls */}
         <div className="mt-3.5 flex items-center justify-end gap-4">
           <div className="flex items-center gap-1.5" role="tablist" aria-label="Select promotional slide">
-            {PROMO_SLIDES.map((item, idx) => {
-              const active = idx === index;
+            {activeSlides.map((item, idx) => {
+              const active = idx === safeIndex;
               return (
                 <button
                   key={item.id}
