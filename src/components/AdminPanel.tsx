@@ -29,6 +29,7 @@ import type {
   EnquiryStatus,
   SiteContentData,
 } from '../types/site';
+import { DEFAULT_SITE_CONTENT } from '../data/defaults';
 import { VfsLogo } from './VfsLogo';
 
 type AdminTab =
@@ -197,8 +198,12 @@ export function AdminPanel({
           setEnquiries((await enqRes.json()) as EnquiryRecord[]);
         }
         if (siteRes.ok) {
-          const site = (await siteRes.json()) as SiteContentData;
-          setDraft(site);
+          const site = (await siteRes.json()) as SiteContentData & { isDefault?: boolean };
+          if (site && !site.isDefault && site.hero && site.footprint) {
+            setDraft(site);
+          } else {
+            setDraft(DEFAULT_SITE_CONTENT);
+          }
           setDirty(false);
         }
       } catch {
@@ -343,11 +348,15 @@ export function AdminPanel({
         showToast('error', 'Could not reset content.');
         return;
       }
-      const data = (await res.json()) as SiteContentData;
-      setDraft(data);
+      const data = (await res.json()) as SiteContentData & { isDefault?: boolean };
+      const nextContent =
+        data && !data.isDefault && data.hero && data.footprint
+          ? data
+          : { ...DEFAULT_SITE_CONTENT, updatedAt: new Date().toISOString() };
+      setDraft(nextContent);
       setDirty(false);
       setConfirmReset(false);
-      onContentSaved(data);
+      onContentSaved(nextContent);
       showToast('success', 'Site content restored to defaults.');
       await loadAdminData(token);
     } catch {
@@ -458,7 +467,7 @@ export function AdminPanel({
                   Admin API Unavailable
                 </h1>
                 <p className="text-[14.5px] leading-relaxed text-[#334155]">
-                  This hosting environment is serving static files only. Start the Node/Express server (`npm run start`) or connect server API routes with `ADMIN_PASSCODE` configured to unlock the protected admin panel.
+                  The server API did not respond yet. Ensure the <span className="font-mono text-[13px] text-[#0A1628]">/api/index.ts</span> serverless function is deployed on Vercel (or run <span className="font-mono text-[13px] text-[#0A1628]">npm run start</span> on a Node host) and set <span className="font-mono text-[13px] text-[#0A1628]">ADMIN_PASSCODE</span> in Environment Variables.
                 </p>
                 <button
                   type="button"

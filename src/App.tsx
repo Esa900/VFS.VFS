@@ -81,8 +81,8 @@ export function App() {
         if (!res.ok) return;
         const ct = res.headers.get('content-type') || '';
         if (!ct.includes('application/json')) return;
-        const data = (await res.json()) as SiteContentData;
-        if (!cancelled && data && data.hero && data.footprint) {
+        const data = (await res.json()) as SiteContentData & { isDefault?: boolean };
+        if (!cancelled && data && !data.isDefault && data.hero && data.footprint) {
           setSiteContent(data);
         }
       } catch {
